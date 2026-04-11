@@ -19,7 +19,14 @@ public class MailSender(ILogger<MailSender> logger, IOptions<MailSettings> mailC
         {
             logger.LogInformation("Sending message from {Email} via Resend...", contactForm.Email);
             var message = CreateMessage(contactForm);
-            await resend.EmailSendAsync(message);
+
+            var response = await resend.EmailSendAsync(message);
+            if (!response.Success)
+            {
+                logger.LogError("Resend reported a failed send for {Email}. Error: {ErrorMessage}", contactForm.Email, response.Exception?.Message);
+                return false;
+            }
+
             return true;
         }
         catch (Exception ex)
