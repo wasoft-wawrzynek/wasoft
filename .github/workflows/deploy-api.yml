@@ -48,22 +48,22 @@ jobs:
             [
               {
                 "name": "MailSettings__ApiKey",
-                "value": "${{ secrets.SENDGRID_API_KEY }}",
+                "value": "${{ secrets.RESEND_API_KEY }}",
                 "slotSetting": false
               },
               {
                 "name": "MailSettings__TemplateId",
-                "value": "${{ secrets.SENDGRID_TEMPLATE_ID }}",
+                "value": "${{ secrets.RESEND_TEMPLATE_ID }}",
                 "slotSetting": false
               },
               {
                 "name": "MailSettings__FromName",
-                "value": "WaSoft Contact Form",
+                "value": "WaSoft Contact",
                 "slotSetting": false
               },
               {
                 "name": "MailSettings__FromEmail",
-                "value": "wasoft.wawrzynek@gmail.com",
+                "value": "contact@wasoft.pl",
                 "slotSetting": false
               },
               {
