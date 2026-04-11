@@ -1,7 +1,6 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using SendGrid;
-using SendGrid.Helpers.Mail;
+using Resend;
 using WaSoft.Api.Dto;
 using MailSettings = WaSoft.Api.Options.MailSettings;
 
@@ -12,21 +11,19 @@ public interface IMailSender
     Task<bool> SendAsync(ContactFormData contactForm);
 }
 
-public class MailSender(ILogger<MailSender> logger, IOptions<MailSettings> mailConfig) : IMailSender
+public class MailSender(ILogger<MailSender> logger, IOptions<MailSettings> mailConfig, IResend resend) : IMailSender
 {
     public async Task<bool> SendAsync(ContactFormData contactForm)
     {
         try
         {
-            logger.LogInformation($"Sending message from {contactForm.Email} via SendGrid...");
-            var client = new SendGridClient(mailConfig.Value.ApiKey);
+            logger.LogInformation("Sending message from {Email} via Resend...", contactForm.Email);
             var message = CreateMessage(contactForm);
 
-            var response = await client.SendEmailAsync(message);
-            if (!response.IsSuccessStatusCode)
+            var response = await resend.EmailSendAsync(message);
+            if (!response.Success)
             {
-                var content = await response.Body.ReadAsStringAsync();
-                logger.LogError("SendGrid responded with a non-success status ({Code}). Content:\n{Content}", response.StatusCode, content);
+                logger.LogError("Resend reported a failed send for {Email}. Error: {ErrorMessage}", contactForm.Email, response.Exception?.Message);
                 return false;
             }
 
@@ -34,26 +31,31 @@ public class MailSender(ILogger<MailSender> logger, IOptions<MailSettings> mailC
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Something went wrong, when sending SendGrid of this content: {ContactData}", contactForm);
+            logger.LogError(ex, "Something went wrong when sending mail for: {ContactData}", contactForm);
             return false;
         }
     }
 
-    private SendGridMessage CreateMessage(ContactFormData contactForm)
+    private EmailMessage CreateMessage(ContactFormData contactForm)
     {
-        var mail = MailHelper.CreateSingleTemplateEmail(
-            from: new EmailAddress(mailConfig.Value.FromEmail, mailConfig.Value.FromName),
-            to: new EmailAddress(mailConfig.Value.ToEmail, mailConfig.Value.ToName),
-            templateId: mailConfig.Value.TemplateId,
-            dynamicTemplateData: new
+        return new EmailMessage
+        {
+            From = new EmailAddress { DisplayName = mailConfig.Value.FromName, Email = mailConfig.Value.FromEmail },
+            Subject = $"New contact form submission from {contactForm.Name}",
+            To = $"{mailConfig.Value.ToName} <{mailConfig.Value.ToEmail}>",
+            ReplyTo = contactForm.Email,
+            Template = new EmailMessageTemplate
             {
-                date = DateTime.UtcNow.ToString("dd'/'MM'/'yyyy HH:mm"),
-                company = contactForm.Company,
-                name = contactForm.Name,
-                email = contactForm.Email,
-                message = contactForm.Message.ReplaceLineEndings("<br>")
-            });
-        mail.ReplyTo = new EmailAddress(contactForm.Email);
-        return mail;
+                TemplateId = mailConfig.Value.TemplateId,
+                Variables = new Dictionary<string, object>
+                {
+                    ["date"] = DateTime.UtcNow.ToString("dd/MM/yyyy HH:mm"),
+                    ["name"] = contactForm.Name,
+                    ["company"] = contactForm.Company ?? string.Empty,
+                    ["email"] = contactForm.Email,
+                    ["message"] = contactForm.Message.ReplaceLineEndings("<br>")
+                }
+            }
+        };
     }
 }
