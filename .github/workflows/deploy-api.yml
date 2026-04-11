@@ -53,7 +53,7 @@ jobs:
               },
               {
                 "name": "MailSettings__TemplateId",
-                "value": "${{ secrets.RESEND_TEMPLATE_ID }}",
+                "value": "${{ vars.RESEND_TEMPLATE_ID }}",
                 "slotSetting": false
               },
               {
