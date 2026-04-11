@@ -162,7 +162,7 @@ const personalData = {
         "C#/.NET 8",
         "Azure Functions",
         "Azure Static Web Apps",
-        "SendGrid",
+        "SendGrid, Resend",
         "GitHub Actions"
       ],
       screenshots: ["/img/portfolio/wasoft-1.png", "/img/portfolio/wasoft-2.png", "/img/portfolio/wasoft-3.png", "/img/portfolio/wasoft-4.png"],

@@ -6,7 +6,7 @@ Welcome to WaSoft — an interactive online resume and contact platform created 
 ## Overview
 WaSoft consists of two main components:
 
-- **API (Back-end):** Azure Functions-based service for handling contact form submissions and sending emails (via SendGrid).
+- **API (Back-end):** Azure Functions-based service for handling contact form submissions and sending emails (via Resend).
 - **Client App (Front-end):** Fast, interactive portfolio site built with React, TypeScript, and Vite.
 
 
@@ -18,7 +18,7 @@ WaSoft consists of two main components:
 
 
 ## Repository Structure
-- [`api/`](api/readme.md) — Azure Functions backend for contact form and email (SendGrid)
+- [`api/`](api/readme.md) — Azure Functions backend for contact form and email (Resend)
 - [`client-app/`](client-app/readme.md) — Vite-powered React front-end
 - [`templates/`](templates/) — Email templates for contact form
 

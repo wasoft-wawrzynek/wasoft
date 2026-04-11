@@ -4,8 +4,8 @@ This folder contains the backend API for the WaSoft project. The API is responsi
 
 ## Technologies Used
 - **Azure Functions** — Serverless compute for scalable, event-driven execution
-- **.NET 6 (C#)** — Modern, high-performance backend development
-- **SendGrid** — Email delivery service for contact form notifications
+- **.NET 9 (C#)** — Modern, high-performance backend development
+- **Resend** — Email delivery service for contact form notifications
 
 ## Tools & Design Patterns
 - **Dependency Injection** — For modular, testable code
@@ -15,7 +15,7 @@ This folder contains the backend API for the WaSoft project. The API is responsi
 
 ## Key Features
 - Receives and validates contact form data
-- Sends emails using SendGrid
+- Sends emails using Resend
 - Designed for easy integration with the front-end client app
 
 ## CI/CD & Hosting
